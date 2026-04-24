@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}FeatureRef{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0c0c10;
+      --surface: #13131a;
+      --surface2: #1c1c26;
+      --border: #2a2a38;
+      --accent: #7c6af7;
+      --accent2: #f7a26a;
+      --text: #e8e8f0;
+      --muted: #8888a8;
+      --stable: #4ade9a;
+      --beta: #f7a26a;
+      --deprecated: #f76a6a;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { font-size: 16px; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 300;
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+
+    /* NAV */
+    nav {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 2rem;
+      display: flex;
+      align-items: center;
+      gap: 2rem;
+      height: 56px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .nav-logo {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 1.1rem;
+      color: var(--text);
+      text-decoration: none;
+      letter-spacing: -0.02em;
+    }
+    .nav-logo span { color: var(--accent); }
+    .nav-links { display: flex; gap: 1.5rem; align-items: center; flex: 1; }
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.875rem;
+      font-weight: 400;
+      transition: color .15s;
+    }
+    .nav-links a:hover, .nav-links a.active { color: var(--text); }
+    .nav-search {
+      position: relative;
+      margin-left: auto;
+    }
+    .nav-search input {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 0.4rem 0.75rem 0.4rem 2rem;
+      border-radius: 6px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.8125rem;
+      width: 220px;
+      outline: none;
+      transition: border-color .15s, width .2s;
+    }
+    .nav-search input:focus { border-color: var(--accent); width: 280px; }
+    .nav-search .search-icon {
+      position: absolute;
+      left: 0.5rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      font-size: 0.8rem;
+    }
+    .search-dropdown {
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      right: 0;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      display: none;
+      z-index: 200;
+      min-width: 320px;
+    }
+    .search-dropdown.open { display: block; }
+    .search-result-item {
+      padding: 0.625rem 0.875rem;
+      cursor: pointer;
+      border-bottom: 1px solid var(--border);
+      text-decoration: none;
+      display: block;
+      transition: background .1s;
+    }
+    .search-result-item:last-child { border-bottom: none; }
+    .search-result-item:hover { background: var(--surface2); }
+    .search-result-title { font-size: 0.875rem; color: var(--text); }
+    .search-result-summary { font-size: 0.75rem; color: var(--muted); margin-top: 1px; }
+
+    .nav-user { display: flex; align-items: center; gap: 0.75rem; }
+    .nav-user a {
+      font-size: 0.8125rem;
+      color: var(--muted);
+      text-decoration: none;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.375rem 0.875rem;
+      border-radius: 6px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.8125rem;
+      font-weight: 500;
+      cursor: pointer;
+      text-decoration: none;
+      border: none;
+      transition: opacity .15s, transform .1s;
+    }
+    .btn:hover { opacity: 0.88; }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-ghost { background: var(--surface2); color: var(--text); border: 1px solid var(--border); }
+    .btn-danger { background: #3a1a1a; color: var(--deprecated); border: 1px solid #5a2a2a; }
+    .btn-sm { padding: 0.25rem 0.625rem; font-size: 0.75rem; }
+
+    /* FLASH */
+    .flashes { padding: 0.75rem 2rem; }
+    .flash {
+      padding: 0.6rem 1rem;
+      border-radius: 6px;
+      font-size: 0.875rem;
+      margin-bottom: 0.5rem;
+    }
+    .flash.success { background: #0f2d1e; color: var(--stable); border: 1px solid #1a4a30; }
+    .flash.error { background: #2d0f0f; color: var(--deprecated); border: 1px solid #4a1a1a; }
+    .flash.info { background: #1a1a3a; color: var(--accent); border: 1px solid #2a2a5a; }
+
+    /* STATUS BADGES */
+    .badge {
+      display: inline-block;
+      padding: 0.15rem 0.5rem;
+      border-radius: 4px;
+      font-family: 'DM Mono', monospace;
+      font-size: 0.7rem;
+      font-weight: 500;
+    }
+    .badge-stable { background: #0f2d1e; color: var(--stable); }
+    .badge-beta { background: #2d1a0a; color: var(--beta); }
+    .badge-deprecated { background: #2d0f0f; color: var(--deprecated); }
+
+    /* MAIN CONTENT */
+    .container { max-width: 1100px; margin: 0 auto; padding: 0 2rem; }
+    main { padding: 2.5rem 0 4rem; }
+
+    /* FORMS */
+    .form-group { margin-bottom: 1.25rem; }
+    label { display: block; font-size: 0.8125rem; color: var(--muted); margin-bottom: 0.4rem; }
+    input[type=text], input[type=email], input[type=password], select, textarea {
+      width: 100%;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 0.6rem 0.875rem;
+      border-radius: 6px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.9rem;
+      outline: none;
+      transition: border-color .15s;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+    textarea { resize: vertical; min-height: 140px; }
+    select option { background: var(--surface2); }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.5rem;
+    }
+    .page-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.75rem;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      margin-bottom: 0.5rem;
+    }
+    .page-subtitle { color: var(--muted); font-size: 0.9375rem; margin-bottom: 2rem; }
+  </style>
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+<nav>
+  <a class="nav-logo" href="{{ url_for('index') }}">Feature<span>Ref</span></a>
+  <div class="nav-links">
+    <a href="{{ url_for('index') }}" {% if request.endpoint == 'index' %}class="active"{% endif %}>Home</a>
+    <a href="{{ url_for('features') }}" {% if request.endpoint in ['features','feature_detail'] %}class="active"{% endif %}>Docs</a>
+    {% if current_user.is_authenticated and current_user.is_admin %}
+    <a href="{{ url_for('admin') }}" {% if 'admin' in request.endpoint %}class="active"{% endif %}>Admin</a>
+    {% endif %}
+  </div>
+  <div class="nav-search">
+    <span class="search-icon">⌕</span>
+    <input type="text" id="globalSearch" placeholder="Search features…" autocomplete="off">
+    <div class="search-dropdown" id="searchDropdown"></div>
+  </div>
+  <div class="nav-user">
+    {% if current_user.is_authenticated %}
+      <span style="font-size:.8125rem;color:var(--muted)">{{ current_user.username }}</span>
+      <a href="{{ url_for('logout') }}" class="btn btn-ghost btn-sm">Logout</a>
+    {% else %}
+      <a href="{{ url_for('login') }}">Login</a>
+      <a href="{{ url_for('register') }}" class="btn btn-primary btn-sm">Register</a>
+    {% endif %}
+  </div>
+</nav>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    <div class="flashes">
+      {% for cat, msg in messages %}
+        <div class="flash {{ cat }}">{{ msg }}</div>
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endwith %}
+
+<main>
+  <div class="container">
+    {% block content %}{% endblock %}
+  </div>
+</main>
+
+<script>
+const searchInput = document.getElementById('globalSearch');
+const dropdown = document.getElementById('searchDropdown');
+let debounce;
+searchInput.addEventListener('input', () => {
+  clearTimeout(debounce);
+  const q = searchInput.value.trim();
+  if (!q) { dropdown.classList.remove('open'); return; }
+  debounce = setTimeout(async () => {
+    const res = await fetch(`/api/search?q=${encodeURIComponent(q)}`);
+    const data = await res.json();
+    if (!data.length) { dropdown.classList.remove('open'); return; }
+    dropdown.innerHTML = data.map(f => `
+      <a class="search-result-item" href="/features/${f.slug}">
+        <div class="search-result-title">${f.title} <span class="badge badge-${f.status}">${f.status}</span></div>
+        ${f.summary ? `<div class="search-result-summary">${f.summary}</div>` : ''}
+      </a>`).join('');
+    dropdown.classList.add('open');
+  }, 220);
+});
+document.addEventListener('click', e => { if (!e.target.closest('.nav-search')) dropdown.classList.remove('open'); });
+</script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

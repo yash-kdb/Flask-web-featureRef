@@ -1,0 +1,149 @@
+{% extends "base.html" %}
+{% block title %}Admin — FeatureRef{% endblock %}
+{% block extra_css %}
+<style>
+  .admin-header { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:2rem; }
+  .tabs { display:flex; gap:0; border-bottom:1px solid var(--border); margin-bottom:2rem; }
+  .tab {
+    padding:.6rem 1.25rem;
+    font-size:.875rem;
+    color:var(--muted);
+    cursor:pointer;
+    border-bottom:2px solid transparent;
+    margin-bottom:-1px;
+    transition:color .15s;
+  }
+  .tab.active { color:var(--text); border-bottom-color:var(--accent); }
+  .tab-panel { display:none; }
+  .tab-panel.active { display:block; }
+  table { width:100%; border-collapse:collapse; font-size:.875rem; }
+  th { text-align:left; padding:.6rem .875rem; color:var(--muted); font-weight:400; font-size:.75rem; text-transform:uppercase; letter-spacing:.05em; border-bottom:1px solid var(--border); }
+  td { padding:.75rem .875rem; border-bottom:1px solid var(--border); vertical-align:middle; }
+  tr:last-child td { border-bottom:none; }
+  tr:hover td { background:var(--surface2); }
+  .td-actions { display:flex; gap:.4rem; }
+  .cat-form { display:flex; gap:.75rem; margin-bottom:1.5rem; }
+  .cat-form input { flex:1; }
+</style>
+{% endblock %}
+{% block content %}
+<div class="admin-header">
+  <div>
+    <div class="page-title">Admin Panel</div>
+    <p class="page-subtitle">Manage features, categories and users.</p>
+  </div>
+  <a href="{{ url_for('admin_new_feature') }}" class="btn btn-primary">+ New Feature</a>
+</div>
+
+<div class="tabs">
+  <div class="tab active" onclick="switchTab('features')">Features ({{ features|length }})</div>
+  <div class="tab" onclick="switchTab('categories')">Categories ({{ categories|length }})</div>
+  <div class="tab" onclick="switchTab('users')">Users ({{ users|length }})</div>
+</div>
+
+<!-- Features Tab -->
+<div class="tab-panel active" id="tab-features">
+  {% if features %}
+  <div class="card" style="padding:0;overflow:hidden;">
+    <table>
+      <thead>
+        <tr>
+          <th>Title</th>
+          <th>Category</th>
+          <th>Status</th>
+          <th>Updated</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for f in features %}
+        <tr>
+          <td><a href="{{ url_for('feature_detail', slug=f.slug) }}" style="color:var(--text);text-decoration:none;">{{ f.title }}</a></td>
+          <td style="color:var(--muted)">{{ f.category.name if f.category else '—' }}</td>
+          <td><span class="badge badge-{{ f.status }}">{{ f.status }}</span></td>
+          <td style="font-family:'DM Mono',monospace;font-size:.75rem;color:var(--muted)">{{ f.updated_at.strftime('%Y-%m-%d') }}</td>
+          <td>
+            <div class="td-actions">
+              <a href="{{ url_for('admin_edit_feature', id=f.id) }}" class="btn btn-ghost btn-sm">Edit</a>
+              <form method="post" action="{{ url_for('admin_delete_feature', id=f.id) }}" onsubmit="return confirm('Delete?')">
+                <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p style="color:var(--muted);text-align:center;padding:3rem">No features yet. <a href="{{ url_for('admin_new_feature') }}" style="color:var(--accent)">Add one</a>.</p>
+  {% endif %}
+</div>
+
+<!-- Categories Tab -->
+<div class="tab-panel" id="tab-categories">
+  <form method="post" action="{{ url_for('admin_new_category') }}" class="cat-form">
+    <input type="text" name="name" placeholder="New category name…" required>
+    <button type="submit" class="btn btn-primary">Add</button>
+  </form>
+  {% if categories %}
+  <div class="card" style="padding:0;overflow:hidden;">
+    <table>
+      <thead><tr><th>Name</th><th>Slug</th><th>Features</th><th>Action</th></tr></thead>
+      <tbody>
+        {% for cat in categories %}
+        <tr>
+          <td>{{ cat.name }}</td>
+          <td style="font-family:'DM Mono',monospace;font-size:.75rem;color:var(--muted)">{{ cat.slug }}</td>
+          <td style="color:var(--muted)">{{ cat.features|length }}</td>
+          <td>
+            <form method="post" action="{{ url_for('admin_delete_category', id=cat.id) }}" onsubmit="return confirm('Delete category?')">
+              <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p style="color:var(--muted)">No categories yet.</p>
+  {% endif %}
+</div>
+
+<!-- Users Tab -->
+<div class="tab-panel" id="tab-users">
+  <div class="card" style="padding:0;overflow:hidden;">
+    <table>
+      <thead><tr><th>Username</th><th>Email</th><th>Role</th><th>Joined</th></tr></thead>
+      <tbody>
+        {% for u in users %}
+        <tr>
+          <td>{{ u.username }}</td>
+          <td style="color:var(--muted)">{{ u.email }}</td>
+          <td>
+            {% if u.is_admin %}
+            <span style="font-size:.75rem;color:var(--accent);font-family:'DM Mono',monospace">admin</span>
+            {% else %}
+            <span style="font-size:.75rem;color:var(--muted)">user</span>
+            {% endif %}
+          </td>
+          <td style="font-family:'DM Mono',monospace;font-size:.75rem;color:var(--muted)">{{ u.created_at.strftime('%Y-%m-%d') }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+function switchTab(name) {
+  document.querySelectorAll('.tab').forEach((t,i) => {
+    const panels = ['features','categories','users'];
+    t.classList.toggle('active', panels[i] === name);
+  });
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+}
+</script>
+{% endblock %}

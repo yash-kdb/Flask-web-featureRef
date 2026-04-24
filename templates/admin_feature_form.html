@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit' if feature else 'New' }} Feature — FeatureRef{% endblock %}
+{% block extra_css %}
+<style>
+  .form-wrap { max-width: 720px; }
+  .form-grid { display:grid; grid-template-columns:1fr 1fr; gap:1rem; }
+  .form-actions { display:flex; gap:.75rem; align-items:center; margin-top:2rem; padding-top:1.5rem; border-top:1px solid var(--border); }
+  .char-count { font-size:.75rem; color:var(--muted); margin-top:.3rem; }
+</style>
+{% endblock %}
+{% block content %}
+<div class="breadcrumb" style="font-size:.8125rem;color:var(--muted);margin-bottom:1.5rem;">
+  <a href="{{ url_for('admin') }}" style="color:var(--muted);text-decoration:none;">Admin</a> /
+  {{ 'Edit Feature' if feature else 'New Feature' }}
+</div>
+<div class="form-wrap">
+  <div class="page-title">{{ 'Edit Feature' if feature else 'New Feature' }}</div>
+  <p class="page-subtitle">{{ 'Update the feature documentation.' if feature else 'Add a new feature to the reference.' }}</p>
+
+  <div class="card">
+    <form method="post">
+      <div class="form-group">
+        <label>Title *</label>
+        <input type="text" name="title" value="{{ feature.title if feature else '' }}" required autofocus maxlength="200">
+      </div>
+      <div class="form-group">
+        <label>Short summary <span style="color:var(--muted);font-weight:300">(shown in listings)</span></label>
+        <input type="text" name="summary" value="{{ feature.summary if feature else '' }}" maxlength="300" id="summary">
+        <div class="char-count"><span id="summaryCount">{{ (feature.summary|length) if feature and feature.summary else 0 }}</span>/300</div>
+      </div>
+      <div class="form-group">
+        <label>Description *</label>
+        <textarea name="description" rows="10" required>{{ feature.description if feature else '' }}</textarea>
+      </div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Category</label>
+          <select name="category_id">
+            <option value="">— None —</option>
+            {% for cat in categories %}
+            <option value="{{ cat.id }}" {% if feature and feature.category_id == cat.id %}selected{% endif %}>{{ cat.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Status</label>
+          <select name="status">
+            {% for s in ['stable','beta','deprecated'] %}
+            <option value="{{ s }}" {% if feature and feature.status == s %}selected{% elif not feature and s == 'stable' %}selected{% endif %}>{{ s|capitalize }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Version added</label>
+          <input type="text" name="version_added" value="{{ feature.version_added if feature else '' }}" placeholder="e.g. 2.0.0" maxlength="20">
+        </div>
+      </div>
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary">{{ 'Save changes' if feature else 'Create feature' }}</button>
+        <a href="{{ url_for('admin') }}" class="btn btn-ghost">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+<script>
+const summaryInput = document.getElementById('summary');
+const summaryCount = document.getElementById('summaryCount');
+summaryInput.addEventListener('input', () => summaryCount.textContent = summaryInput.value.length);
+</script>
+{% endblock %}

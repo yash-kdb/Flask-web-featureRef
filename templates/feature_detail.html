@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block title %}{{ feature.title }} — FeatureRef{% endblock %}
+{% block extra_css %}
+<style>
+  .breadcrumb { font-size: 0.8125rem; color: var(--muted); margin-bottom: 1.5rem; }
+  .breadcrumb a { color: var(--muted); text-decoration: none; }
+  .breadcrumb a:hover { color: var(--text); }
+  .detail-layout { display: grid; grid-template-columns: 1fr 260px; gap: 2rem; }
+  @media (max-width: 768px) { .detail-layout { grid-template-columns: 1fr; } }
+  .detail-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 2rem;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    margin-bottom: 0.75rem;
+  }
+  .detail-summary { font-size: 1.0625rem; color: var(--muted); margin-bottom: 2rem; }
+  .detail-body {
+    font-size: 0.9375rem;
+    line-height: 1.8;
+    color: var(--text);
+    white-space: pre-wrap;
+  }
+  .meta-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.25rem;
+    position: sticky;
+    top: 72px;
+  }
+  .meta-row { margin-bottom: 1rem; }
+  .meta-key { font-size: 0.75rem; color: var(--muted); margin-bottom: 0.25rem; text-transform: uppercase; letter-spacing: 0.06em; }
+  .meta-val { font-size: 0.875rem; }
+  .meta-mono { font-family: 'DM Mono', monospace; font-size: 0.8rem; }
+  .admin-actions { margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 0.5rem; }
+</style>
+{% endblock %}
+{% block content %}
+<div class="breadcrumb">
+  <a href="{{ url_for('index') }}">Home</a> /
+  <a href="{{ url_for('features') }}">Features</a> /
+  {{ feature.title }}
+</div>
+
+<div class="detail-layout">
+  <div>
+    <div style="display:flex;gap:.75rem;align-items:center;margin-bottom:.75rem;">
+      <span class="badge badge-{{ feature.status }}">{{ feature.status }}</span>
+      {% if feature.category %}
+      <span style="font-size:.8125rem;color:var(--muted)">{{ feature.category.name }}</span>
+      {% endif %}
+    </div>
+    <h1 class="detail-title">{{ feature.title }}</h1>
+    {% if feature.summary %}<p class="detail-summary">{{ feature.summary }}</p>{% endif %}
+    <div class="detail-body">{{ feature.description }}</div>
+  </div>
+
+  <aside>
+    <div class="meta-card">
+      <div class="meta-row">
+        <div class="meta-key">Status</div>
+        <div class="meta-val"><span class="badge badge-{{ feature.status }}">{{ feature.status }}</span></div>
+      </div>
+      {% if feature.version_added %}
+      <div class="meta-row">
+        <div class="meta-key">Since version</div>
+        <div class="meta-val meta-mono">v{{ feature.version_added }}</div>
+      </div>
+      {% endif %}
+      {% if feature.category %}
+      <div class="meta-row">
+        <div class="meta-key">Category</div>
+        <div class="meta-val">
+          <a href="{{ url_for('features', category=feature.category.slug) }}" style="color:var(--accent);text-decoration:none;">{{ feature.category.name }}</a>
+        </div>
+      </div>
+      {% endif %}
+      <div class="meta-row">
+        <div class="meta-key">Last updated</div>
+        <div class="meta-val meta-mono" style="font-size:.75rem;">{{ feature.updated_at.strftime('%Y-%m-%d') }}</div>
+      </div>
+      <div class="meta-row">
+        <div class="meta-key">Added</div>
+        <div class="meta-val meta-mono" style="font-size:.75rem;">{{ feature.created_at.strftime('%Y-%m-%d') }}</div>
+      </div>
+
+      {% if current_user.is_authenticated and current_user.is_admin %}
+      <div class="admin-actions">
+        <a href="{{ url_for('admin_edit_feature', id=feature.id) }}" class="btn btn-ghost btn-sm">Edit feature</a>
+        <form method="post" action="{{ url_for('admin_delete_feature', id=feature.id) }}"
+              onsubmit="return confirm('Delete this feature?')">
+          <button type="submit" class="btn btn-danger btn-sm" style="width:100%">Delete</button>
+        </form>
+      </div>
+      {% endif %}
+    </div>
+  </aside>
+</div>
+{% endblock %}

@@ -1,0 +1,162 @@
+{% extends "base.html" %}
+{% block title %}FeatureRef — Product Documentation{% endblock %}
+{% block extra_css %}
+<style>
+  .hero {
+    padding: 4rem 0 3rem;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 3rem;
+  }
+  .hero-eyebrow {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--accent);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+  }
+  .hero h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(2.5rem, 5vw, 3.5rem);
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    line-height: 1.1;
+    margin-bottom: 1.25rem;
+  }
+  .hero h1 span { color: var(--accent); }
+  .hero p { color: var(--muted); font-size: 1.0625rem; max-width: 520px; }
+  .hero-cta { margin-top: 2rem; display: flex; gap: 0.75rem; align-items: center; }
+  .stat-bar {
+    display: flex;
+    gap: 2.5rem;
+    margin-top: 2.5rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--border);
+  }
+  .stat { }
+  .stat-val {
+    font-family: 'Syne', sans-serif;
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--accent);
+  }
+  .stat-label { font-size: 0.8125rem; color: var(--muted); margin-top: 0.2rem; }
+
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.125rem;
+    font-weight: 700;
+    margin-bottom: 1.25rem;
+    letter-spacing: -0.02em;
+  }
+  .category-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 0.75rem;
+    margin-bottom: 3rem;
+  }
+  .category-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1rem 1.25rem;
+    text-decoration: none;
+    color: var(--text);
+    transition: border-color .15s, transform .15s;
+  }
+  .category-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .category-name { font-weight: 500; font-size: 0.9rem; }
+  .category-count { font-size: 0.75rem; color: var(--muted); margin-top: 0.25rem; }
+
+  .recent-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 1rem;
+  }
+  .feature-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.25rem;
+    text-decoration: none;
+    color: var(--text);
+    transition: border-color .15s, transform .15s;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+  .feature-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .feature-card-title { font-weight: 500; font-size: 0.9375rem; }
+  .feature-card-summary { font-size: 0.8125rem; color: var(--muted); flex: 1; }
+  .feature-card-meta { display: flex; align-items: center; gap: 0.5rem; margin-top: 0.5rem; font-size: 0.75rem; color: var(--muted); }
+  .empty-state {
+    text-align: center;
+    padding: 4rem 2rem;
+    color: var(--muted);
+  }
+  .empty-state p { margin-bottom: 1rem; }
+</style>
+{% endblock %}
+{% block content %}
+<div class="hero">
+  <div class="hero-eyebrow">Documentation</div>
+  <h1>Your product<br><span>feature reference</span></h1>
+  <p>Browse, search and discover all product features in one place. Always up to date.</p>
+  <div class="hero-cta">
+    <a href="{{ url_for('features') }}" class="btn btn-primary">Browse all features</a>
+    {% if current_user.is_authenticated and current_user.is_admin %}
+    <a href="{{ url_for('admin_new_feature') }}" class="btn btn-ghost">+ Add feature</a>
+    {% endif %}
+  </div>
+  <div class="stat-bar">
+    <div class="stat">
+      <div class="stat-val">{{ total }}</div>
+      <div class="stat-label">Features documented</div>
+    </div>
+    <div class="stat">
+      <div class="stat-val">{{ categories|length }}</div>
+      <div class="stat-label">Categories</div>
+    </div>
+  </div>
+</div>
+
+{% if categories %}
+<div class="section-title">Browse by category</div>
+<div class="category-grid">
+  {% for cat in categories %}
+  <a href="{{ url_for('features', category=cat.slug) }}" class="category-card">
+    <div class="category-name">{{ cat.name }}</div>
+    <div class="category-count">{{ cat.features|length }} feature{{ 's' if cat.features|length != 1 }}</div>
+  </a>
+  {% endfor %}
+</div>
+{% endif %}
+
+<div class="section-title">Recently updated</div>
+{% if recent %}
+<div class="recent-grid">
+  {% for f in recent %}
+  <a href="{{ url_for('feature_detail', slug=f.slug) }}" class="feature-card">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+      <div class="feature-card-title">{{ f.title }}</div>
+      <span class="badge badge-{{ f.status }}">{{ f.status }}</span>
+    </div>
+    {% if f.summary %}<div class="feature-card-summary">{{ f.summary }}</div>{% endif %}
+    <div class="feature-card-meta">
+      {% if f.category %}<span>{{ f.category.name }}</span> · {% endif %}
+      <span>{{ f.updated_at.strftime('%b %d, %Y') }}</span>
+    </div>
+  </a>
+  {% endfor %}
+</div>
+{% else %}
+<div class="empty-state">
+  <p>No features yet.</p>
+  {% if current_user.is_authenticated and current_user.is_admin %}
+  <a href="{{ url_for('admin_new_feature') }}" class="btn btn-primary">Add your first feature</a>
+  {% else %}
+  <p style="font-size:.875rem">An admin needs to add features first.</p>
+  {% endif %}
+</div>
+{% endif %}
+{% endblock %}

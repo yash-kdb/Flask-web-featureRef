@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% block title %}Features — FeatureRef{% endblock %}
+{% block extra_css %}
+<style>
+  .filters-bar {
+    display: flex;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    align-items: center;
+    margin-bottom: 2rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .filter-search {
+    flex: 1;
+    min-width: 220px;
+    position: relative;
+  }
+  .filter-search input {
+    padding-left: 2rem;
+  }
+  .filter-search .ico {
+    position: absolute;
+    left: 0.7rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--muted);
+    font-size: 0.85rem;
+  }
+  .filter-select select {
+    width: auto;
+    padding: 0.55rem 2rem 0.55rem 0.875rem;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%238888a8'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.6rem center;
+    cursor: pointer;
+  }
+  .filter-clear { font-size: 0.8125rem; color: var(--muted); text-decoration: none; }
+  .filter-clear:hover { color: var(--text); }
+  .results-count { font-size: 0.8125rem; color: var(--muted); margin-bottom: 1.25rem; }
+
+  .features-list { display: flex; flex-direction: column; gap: 0.625rem; }
+  .feature-row {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1rem 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    text-decoration: none;
+    color: var(--text);
+    transition: border-color .15s;
+  }
+  .feature-row:hover { border-color: var(--accent); }
+  .feature-row-title { font-weight: 500; font-size: 0.9375rem; flex: 1; }
+  .feature-row-summary { font-size: 0.8125rem; color: var(--muted); }
+  .feature-row-meta { display: flex; align-items: center; gap: 0.75rem; flex-shrink: 0; }
+  .feature-row-cat { font-size: 0.75rem; color: var(--muted); }
+  .feature-row-ver { font-family: 'DM Mono', monospace; font-size: 0.7rem; color: var(--muted); }
+  .no-results { text-align: center; padding: 4rem; color: var(--muted); }
+</style>
+{% endblock %}
+{% block content %}
+<div class="page-title">All Features</div>
+<p class="page-subtitle">Browse and filter the complete feature documentation.</p>
+
+<form method="get" action="{{ url_for('features') }}">
+  <div class="filters-bar">
+    <div class="filter-search">
+      <span class="ico">⌕</span>
+      <input type="text" name="q" value="{{ q }}" placeholder="Search titles & summaries…">
+    </div>
+    <div class="filter-select">
+      <select name="category" onchange="this.form.submit()">
+        <option value="">All categories</option>
+        {% for cat in categories %}
+        <option value="{{ cat.slug }}" {% if active_cat == cat.slug %}selected{% endif %}>{{ cat.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="filter-select">
+      <select name="status" onchange="this.form.submit()">
+        <option value="">All statuses</option>
+        <option value="stable" {% if active_status == 'stable' %}selected{% endif %}>Stable</option>
+        <option value="beta" {% if active_status == 'beta' %}selected{% endif %}>Beta</option>
+        <option value="deprecated" {% if active_status == 'deprecated' %}selected{% endif %}>Deprecated</option>
+      </select>
+    </div>
+    <button type="submit" class="btn btn-ghost btn-sm">Apply</button>
+    {% if q or active_cat or active_status %}
+    <a href="{{ url_for('features') }}" class="filter-clear">✕ Clear</a>
+    {% endif %}
+  </div>
+</form>
+
+<div class="results-count">{{ features|length }} feature{{ 's' if features|length != 1 }} found</div>
+
+{% if features %}
+<div class="features-list">
+  {% for f in features %}
+  <a href="{{ url_for('feature_detail', slug=f.slug) }}" class="feature-row">
+    <div style="flex:1">
+      <div class="feature-row-title">{{ f.title }}</div>
+      {% if f.summary %}<div class="feature-row-summary">{{ f.summary }}</div>{% endif %}
+    </div>
+    <div class="feature-row-meta">
+      {% if f.category %}<span class="feature-row-cat">{{ f.category.name }}</span>{% endif %}
+      {% if f.version_added %}<span class="feature-row-ver">v{{ f.version_added }}</span>{% endif %}
+      <span class="badge badge-{{ f.status }}">{{ f.status }}</span>
+    </div>
+  </a>
+  {% endfor %}
+</div>
+{% else %}
+<div class="no-results">No features match your filters.</div>
+{% endif %}
+{% endblock %}

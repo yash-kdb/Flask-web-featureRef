@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Login — FeatureRef{% endblock %}
+{% block extra_css %}
+<style>
+  .auth-wrap { max-width: 420px; margin: 4rem auto; }
+  .auth-title { font-family:'Syne',sans-serif; font-size:1.75rem; font-weight:700; letter-spacing:-.03em; margin-bottom:.5rem; }
+  .auth-sub { color:var(--muted); font-size:.9rem; margin-bottom:2rem; }
+  .auth-footer { margin-top:1.5rem; font-size:.8125rem; color:var(--muted); text-align:center; }
+  .auth-footer a { color:var(--accent); text-decoration:none; }
+</style>
+{% endblock %}
+{% block content %}
+<div class="auth-wrap">
+  <div class="auth-title">Welcome back</div>
+  <p class="auth-sub">Sign in to your FeatureRef account.</p>
+  <div class="card">
+    <form method="post">
+      <div class="form-group">
+        <label>Username</label>
+        <input type="text" name="username" required autofocus>
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" name="password" required>
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;padding:.65rem;">Sign in</button>
+    </form>
+  </div>
+  <div class="auth-footer">Don't have an account? <a href="{{ url_for('register') }}">Register</a></div>
+</div>
+{% endblock %}
